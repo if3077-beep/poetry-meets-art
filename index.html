@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>诗画同源 — 唐诗宋词遇见世界名画</title>
+<meta name="description" content="随机邂逅一首古诗词与一幅世界名画，体验'诗中有画，画中有诗'的意境">
+<meta property="og:title" content="诗画同源">
+<meta property="og:description" content="唐诗宋词遇见世界名画">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #2c2c2c;
+  --paper: #f5f0e8;
+  --accent: #8b4513;
+  --subtle: #d4c5a9;
+  --text: #3a3a3a;
+  --text-light: #7a7a7a;
+  --overlay: rgba(245, 240, 232, 0.7);
+  --seal: #c41e3a;
+  --border: #c4b99a;
+  --shadow: rgba(44, 44, 44, 0.08);
+  --palette-name: "宣纸黄";
+}
+
+[data-palette="ink"] {
+  --ink: #1a1a1a; --paper: #e8e4dd; --accent: #3a3a3a; --subtle: #bfb8a8;
+  --text: #1a1a1a; --text-light: #666; --overlay: rgba(232,228,221,0.75);
+  --seal: #8b0000; --border: #999; --shadow: rgba(0,0,0,0.1); --palette-name: "墨韵";
+}
+
+[data-palette="viridian"] {
+  --ink: #1a2a1a; --paper: #e8efe4; --accent: #2d5a3d; --subtle: #b4c9b0;
+  --text: #1a2a1a; --text-light: #5a7a5a; --overlay: rgba(232,239,228,0.75);
+  --seal: #2d5a3d; --border: #8aaa8a; --shadow: rgba(26,42,26,0.08); --palette-name: "青绿";
+}
+
+[data-palette="cinnabar"] {
+  --ink: #3a1a1a; --paper: #f5ece8; --accent: #8b3a3a; --subtle: #d4b8b0;
+  --text: #3a1a1a; --text-light: #8a6a6a; --overlay: rgba(245,236,232,0.75);
+  --seal: #c41e3a; --border: #c4a098; --shadow: rgba(58,26,26,0.08); --palette-name: "朱砂";
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Noto Serif SC', 'STSong', 'SimSun', serif;
+  background: var(--paper);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.8s ease, color 0.8s ease;
+  position: relative;
+}
+
+/* Rice paper texture */
+body::before {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.3;
+  background:
+    url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 20% 30%, rgba(139,69,19,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 70%, rgba(139,69,19,0.03) 0%, transparent 50%);
+}
+
+.container {
+  position: relative; z-index: 1; width: 100%; max-width: 1000px;
+  padding: 1.5rem; display: flex; flex-direction: column; align-items: center; gap: 2rem;
+}
+
+/* ---- Header ---- */
+.header { text-align: center; opacity: 0; transform: translateY(20px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.header.show { opacity: 1; transform: translateY(0); }
+
+.logo {
+  font-family: 'Ma Shan Zheng', 'STKaiti', 'KaiTi', cursive;
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  color: var(--ink);
+  letter-spacing: 0.3em;
+  line-height: 1.2;
+}
+
+.logo-sub {
+  font-size: 0.85rem;
+  color: var(--text-light);
+  letter-spacing: 0.25em;
+  font-weight: 300;
+  margin-top: 0.3rem;
+}
+
+/* ---- Controls ---- */
+.toolbar {
+  display: flex; gap: 0.6rem; align-items: center;
+  position: fixed; top: 1.2rem; right: 1.2rem; z-index: 100;
+}
+
+.tool-btn {
+  background: var(--overlay); border: 1px solid var(--border); color: var(--text);
+  padding: 0.45rem 0.8rem; border-radius: 3px; cursor: pointer;
+  font-family: 'Noto Serif SC', serif; font-size: 0.75rem; letter-spacing: 0.05em;
+  transition: all 0.25s; backdrop-filter: blur(8px); white-space: nowrap;
+}
+.tool-btn:hover { background: var(--subtle); border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 2px 8px var(--shadow); }
+.tool-btn:active { transform: translateY(0); }
+.tool-btn.on { border-color: var(--seal); color: var(--seal); }
+
+/* ---- Main Stage ---- */
+.stage { display: flex; gap: 2.5rem; align-items: flex-start; width: 100%; justify-content: center; flex-wrap: wrap; }
+
+/* Artwork */
+.art-box {
+  flex: 0 0 auto; width: min(380px, 85vw); opacity: 0; transform: scale(0.95);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.art-box.show { opacity: 1; transform: scale(1); }
+
+.art-frame {
+  width: 100%; aspect-ratio: 3/4; position: relative; overflow: hidden;
+  border: 1px solid var(--border); background: var(--paper);
+  box-shadow: 0 4px 20px var(--shadow);
+}
+
+.art-img-wrap { width: 100%; height: 100%; position: relative; }
+
+.art-img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  -webkit-mask-image: radial-gradient(ellipse 78% 73% at 50% 50%, rgba(0,0,0,0.95) 28%, rgba(0,0,0,0.7) 52%, rgba(0,0,0,0.25) 78%, rgba(0,0,0,0) 100%);
+  mask-image: radial-gradient(ellipse 78% 73% at 50% 50%, rgba(0,0,0,0.95) 28%, rgba(0,0,0,0.7) 52%, rgba(0,0,0,0.25) 78%, rgba(0,0,0,0) 100%);
+  transition: transform 0.6s ease;
+}
+.art-box:hover .art-img { transform: scale(1.03); }
+
+.art-meta {
+  position: absolute; bottom: 0; left: 0; right: 0; padding: 1.2rem 1.4rem;
+  background: linear-gradient(transparent, rgba(0,0,0,0.7)); color: #f0ebe0;
+  transform: translateY(100%); transition: transform 0.35s ease;
+}
+.art-box:hover .art-meta { transform: translateY(0); }
+.art-meta .artist { font-size: 0.8rem; letter-spacing: 0.05em; margin-bottom: 0.15rem; }
+.art-meta .year { font-size: 0.7rem; opacity: 0.7; }
+
+.art-placeholder {
+  width: 100%; aspect-ratio: 3/4; background: var(--subtle);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-light); font-size: 0.8rem; letter-spacing: 0.06em;
+}
+
+/* Poem */
+.poem-box {
+  flex: 1 1 280px; max-width: 420px; min-width: 250px;
+  opacity: 0; transform: translateX(16px);
+  transition: opacity 0.7s ease 0.1s, transform 0.7s ease 0.1s;
+  padding: 1.5rem 1.2rem; position: relative;
+}
+.poem-box.show { opacity: 1; transform: translateX(0); }
+
+.poem-box::before {
+  content: ''; position: absolute; left: 0; top: 8%; height: 84%; width: 1px;
+  background: linear-gradient(transparent, var(--border), transparent);
+}
+
+.poem-type {
+  font-size: 0.7rem; color: var(--text-light); letter-spacing: 0.12em; margin-bottom: 0.8rem;
+  font-family: 'Noto Serif SC', serif;
+}
+
+.poem-title {
+  font-family: 'ZCOOL XiaoWei', 'Noto Serif SC', serif;
+  font-size: 1.6rem; color: var(--ink); letter-spacing: 0.1em;
+  margin-bottom: 1.2rem; font-weight: 400;
+}
+
+.poem-body {
+  font-family: 'ZCOOL XiaoWei', 'Noto Serif SC', 'STKaiti', serif;
+  font-size: 1.05rem; line-height: 2.2; color: var(--text);
+  letter-spacing: 0.06em;
+}
+
+.poem-body .line { display: block; }
+
+.poem-author {
+  margin-top: 1.5rem; font-size: 0.85rem; color: var(--text-light);
+  letter-spacing: 0.08em; text-align: right;
+}
+
+.poem-dynasty {
+  font-size: 0.7rem; color: var(--text-light); opacity: 0.6; letter-spacing: 0.06em; text-align: right;
+}
+
+/* ---- Refresh ---- */
+.refresh-btn {
+  display: flex; align-items: center; gap: 0.4rem;
+  background: none; border: 1.5px solid var(--border); color: var(--text);
+  padding: 0.6rem 2rem; border-radius: 2px; cursor: pointer;
+  font-family: 'Noto Serif SC', serif; font-size: 0.9rem; letter-spacing: 0.1em;
+  transition: all 0.3s; margin-top: 0.5rem;
+  opacity: 0; transform: translateY(10px);
+}
+.refresh-btn.show { opacity: 1; transform: translateY(0); }
+.refresh-btn:hover { border-color: var(--accent); background: var(--subtle); box-shadow: 0 2px 12px var(--shadow); }
+.refresh-btn:active { transform: scale(0.97); }
+.refresh-btn .icon { display: inline-block; transition: transform 0.5s ease; }
+.refresh-btn:hover .icon { transform: rotate(180deg); }
+
+/* ---- Seal ---- */
+.seal { margin-top: 0.5rem; opacity: 0; transform: scale(0.8); transition: opacity 0.7s ease 0.3s, transform 0.7s ease 0.3s; }
+.seal.show { opacity: 0.7; transform: scale(1); }
+.seal-box {
+  width: 52px; height: 52px; border: 1.5px solid var(--seal); border-radius: 3px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--seal); font-size: 0.65rem; letter-spacing: 0.06em;
+  text-align: center; line-height: 1.4; font-weight: 600; transform: rotate(-4deg);
+}
+
+/* ---- Share Panel ---- */
+.share-panel {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.9);
+  background: var(--paper); border: 1px solid var(--border);
+  padding: 2rem; border-radius: 6px; z-index: 200;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.15); opacity: 0; pointer-events: none;
+  transition: all 0.25s; text-align: center; min-width: 280px;
+}
+.share-panel.open { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+.share-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.2); z-index: 199;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s;
+}
+.share-overlay.open { opacity: 1; pointer-events: auto; }
+
+.share-title { font-size: 1rem; color: var(--ink); letter-spacing: 0.08em; margin-bottom: 1rem; }
+.share-url {
+  width: 100%; padding: 0.5rem 0.7rem; border: 1px solid var(--border);
+  background: rgba(255,255,255,0.5); font-family: monospace; font-size: 0.75rem;
+  color: var(--text); border-radius: 3px; text-align: center; margin-bottom: 1rem;
+}
+.share-actions { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; }
+.share-act {
+  padding: 0.4rem 1rem; border: 1px solid var(--border); border-radius: 3px;
+  cursor: pointer; font-size: 0.75rem; font-family: 'Noto Serif SC', serif;
+  background: none; color: var(--text); transition: all 0.2s;
+}
+.share-act:hover { background: var(--subtle); border-color: var(--accent); }
+.share-close { margin-top: 1rem; font-size: 0.7rem; color: var(--text-light); cursor: pointer; background: none; border: none; }
+
+/* ---- Loading ---- */
+.loading {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  z-index: 10; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+}
+.loading.on { opacity: 1; }
+
+.ink-ripple {
+  width: 36px; height: 36px; position: relative;
+}
+.ink-ripple div {
+  position: absolute; inset: 0; border: 1.5px solid var(--accent);
+  border-radius: 50%; animation: ripple 1.5s ease-out infinite; opacity: 0;
+}
+.ink-ripple div:nth-child(2) { animation-delay: 0.5s; }
+.ink-ripple div:nth-child(3) { animation-delay: 1s; }
+
+@keyframes ripple {
+  0% { transform: scale(0.3); opacity: 0.7; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+/* ---- Bottom indicators ---- */
+.foot-left {
+  position: fixed; bottom: 1.2rem; left: 1.2rem; font-size: 0.65rem;
+  color: var(--text-light); letter-spacing: 0.1em; z-index: 100;
+  display: flex; align-items: center; gap: 0.4rem;
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); opacity: 0.55; }
+
+.foot-right {
+  position: fixed; bottom: 1.2rem; right: 1.2rem; font-size: 0.6rem;
+  color: var(--text-light); letter-spacing: 0.06em; opacity: 0.4; z-index: 100;
+}
+
+/* Toast */
+.toast {
+  position: fixed; top: 5rem; left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: var(--paper); padding: 0.5rem 1.2rem;
+  border-radius: 3px; font-size: 0.8rem; letter-spacing: 0.06em;
+  z-index: 300; opacity: 0; transition: opacity 0.3s;
+}
+.toast.show { opacity: 1; }
+
+/* Counter */
+.counter {
+  font-size: 0.65rem; color: var(--text-light); opacity: 0.45;
+  letter-spacing: 0.06em; margin-top: -1rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .container { padding: 1rem; gap: 1.2rem; }
+  .stage { gap: 1rem; }
+  .art-box { width: min(300px, 90vw); }
+  .poem-box::before { display: none; }
+  .poem-box { padding: 1rem 0.3rem; }
+  .poem-body { font-size: 0.95rem; line-height: 2; }
+  .toolbar { top: 0.6rem; right: 0.6rem; gap: 0.4rem; }
+  .tool-btn { padding: 0.35rem 0.6rem; font-size: 0.7rem; }
+  .foot-right { display: none; }
+}
+
+@media (max-width: 480px) {
+  .logo { font-size: 2rem; }
+  .stage { flex-direction: column; align-items: center; }
+  .poem-box { max-width: 100%; text-align: center; }
+  .poem-body .line { text-align: center; }
+  .art-box { order: -1; }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.content-new { animation: fadeUp 0.6s ease forwards; }
+</style>
+</head>
+<body data-palette="ricepaper">
+
+<div class="container">
+  <header class="header" id="header">
+    <div class="logo">诗 画 同 源</div>
+    <p class="logo-sub">诗中自有画 · 画中自有诗</p>
+  </header>
+
+  <div class="stage">
+    <div class="art-box" id="artBox">
+      <div class="art-frame">
+        <div class="loading" id="artLoad"><div class="ink-ripple"><div></div><div></div><div></div></div></div>
+        <div class="art-img-wrap">
+          <img class="art-img" id="artImg" src="" alt="">
+        </div>
+        <div class="art-meta">
+          <p class="artist" id="artArtist"></p>
+          <p class="year" id="artDate"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="poem-box" id="poemBox">
+      <div class="loading" id="poemLoad"><div class="ink-ripple"><div></div><div></div><div></div></div></div>
+      <p class="poem-type" id="poemType"></p>
+      <h2 class="poem-title" id="poemTitle"></h2>
+      <div class="poem-body" id="poemBody"></div>
+      <p class="poem-author" id="poemAuthor"></p>
+      <p class="poem-dynasty" id="poemDynasty"></p>
+    </div>
+  </div>
+
+  <button class="refresh-btn" id="refreshBtn">
+    <span class="icon">↻</span> 换一首
+  </button>
+  <p class="counter" id="counter"></p>
+  <div class="seal" id="seal"><div class="seal-box">诗画<br>同源</div></div>
+</div>
+
+<!-- Toolbar -->
+<div class="toolbar">
+  <button class="tool-btn" id="shareBtn" title="分享">📤 分享</button>
+  <button class="tool-btn" id="paletteBtn" title="切换配色">🎨 配色</button>
+  <button class="tool-btn" id="autoBtn" title="自动轮播">⏯ 轮播</button>
+</div>
+
+<div class="foot-left"><span class="dot"></span><span id="paletteLabel">宣纸黄</span></div>
+<div class="foot-right">← → 换诗 · Space 暂停</div>
+
+<!-- Share Overlay -->
+<div class="share-overlay" id="shareOverlay"></div>
+<div class="share-panel" id="sharePanel">
+  <p class="share-title">分享"诗画同源"</p>
+  <input class="share-url" id="shareUrl" readonly value="" onclick="this.select()">
+  <div class="share-actions">
+    <button class="share-act" id="copyLink">📋 复制链接</button>
+    <button class="share-act" id="shareWechat">💬 微信</button>
+    <button class="share-act" id="shareWeibo">📢 微博</button>
+  </div>
+  <button class="share-close" id="shareClose">关闭</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== 诗词数据库：50首经典唐诗宋词 =====
+const POEMS = [
+  { title:"静夜思", author:"李白", dynasty:"唐", type:"五言绝句", lines:["床前明月光，","疑是地上霜。","举头望明月，","低头思故乡。"] },
+  { title:"登鹳雀楼", author:"王之涣", dynasty:"唐", type:"五言绝句", lines:["白日依山尽，","黄河入海流。","欲穷千里目，","更上一层楼。"] },
+  { title:"春晓", author:"孟浩然", dynasty:"唐", type:"五言绝句", lines:["春眠不觉晓，","处处闻啼鸟。","夜来风雨声，","花落知多少。"] },
+  { title:"江雪", author:"柳宗元", dynasty:"唐", type:"五言绝句", lines:["千山鸟飞绝，","万径人踪灭。","孤舟蓑笠翁，","独钓寒江雪。"] },
+  { title:"鹿柴", author:"王维", dynasty:"唐", type:"五言绝句", lines:["空山不见人，","但闻人语响。","返景入深林，","复照青苔上。"] },
+  { title:"相思", author:"王维", dynasty:"唐", type:"五言绝句", lines:["红豆生南国，","春来发几枝。","愿君多采撷，","此物最相思。"] },
+  { title:"悯农", author:"李绅", dynasty:"唐", type:"五言绝句", lines:["锄禾日当午，","汗滴禾下土。","谁知盘中餐，","粒粒皆辛苦。"] },
+  { title:"乐游原", author:"李商隐", dynasty:"唐", type:"五言绝句", lines:["向晚意不适，","驱车登古原。","夕阳无限好，","只是近黄昏。"] },
+  { title:"寻隐者不遇", author:"贾岛", dynasty:"唐", type:"五言绝句", lines:["松下问童子，","言师采药去。","只在此山中，","云深不知处。"] },
+  { title:"宿建德江", author:"孟浩然", dynasty:"唐", type:"五言绝句", lines:["移舟泊烟渚，","日暮客愁新。","野旷天低树，","江清月近人。"] },
+  { title:"送别", author:"王维", dynasty:"唐", type:"五言绝句", lines:["山中相送罢，","日暮掩柴扉。","春草年年绿，","王孙归不归。"] },
+  { title:"竹里馆", author:"王维", dynasty:"唐", type:"五言绝句", lines:["独坐幽篁里，","弹琴复长啸。","深林人不知，","明月来相照。"] },
+  { title:"望庐山瀑布", author:"李白", dynasty:"唐", type:"七言绝句", lines:["日照香炉生紫烟，","遥看瀑布挂前川。","飞流直下三千尺，","疑是银河落九天。"] },
+  { title:"早发白帝城", author:"李白", dynasty:"唐", type:"七言绝句", lines:["朝辞白帝彩云间，","千里江陵一日还。","两岸猿声啼不住，","轻舟已过万重山。"] },
+  { title:"黄鹤楼送孟浩然之广陵", author:"李白", dynasty:"唐", type:"七言绝句", lines:["故人西辞黄鹤楼，","烟花三月下扬州。","孤帆远影碧空尽，","唯见长江天际流。"] },
+  { title:"赠汪伦", author:"李白", dynasty:"唐", type:"七言绝句", lines:["李白乘舟将欲行，","忽闻岸上踏歌声。","桃花潭水深千尺，","不及汪伦送我情。"] },
+  { title:"望天门山", author:"李白", dynasty:"唐", type:"七言绝句", lines:["天门中断楚江开，","碧水东流至此回。","两岸青山相对出，","孤帆一片日边来。"] },
+  { title:"出塞", author:"王昌龄", dynasty:"唐", type:"七言绝句", lines:["秦时明月汉时关，","万里长征人未还。","但使龙城飞将在，","不教胡马度阴山。"] },
+  { title:"凉州词", author:"王翰", dynasty:"唐", type:"七言绝句", lines:["葡萄美酒夜光杯，","欲饮琵琶马上催。","醉卧沙场君莫笑，","古来征战几人回。"] },
+  { title:"枫桥夜泊", author:"张继", dynasty:"唐", type:"七言绝句", lines:["月落乌啼霜满天，","江枫渔火对愁眠。","姑苏城外寒山寺，","夜半钟声到客船。"] },
+  { title:"山行", author:"杜牧", dynasty:"唐", type:"七言绝句", lines:["远上寒山石径斜，","白云生处有人家。","停车坐爱枫林晚，","霜叶红于二月花。"] },
+  { title:"清明", author:"杜牧", dynasty:"唐", type:"七言绝句", lines:["清明时节雨纷纷，","路上行人欲断魂。","借问酒家何处有，","牧童遥指杏花村。"] },
+  { title:"江南春", author:"杜牧", dynasty:"唐", type:"七言绝句", lines:["千里莺啼绿映红，","水村山郭酒旗风。","南朝四百八十寺，","多少楼台烟雨中。"] },
+  { title:"饮湖上初晴后雨", author:"苏轼", dynasty:"宋", type:"七言绝句", lines:["水光潋滟晴方好，","山色空蒙雨亦奇。","欲把西湖比西子，","淡妆浓抹总相宜。"] },
+  { title:"题西林壁", author:"苏轼", dynasty:"宋", type:"七言绝句", lines:["横看成岭侧成峰，","远近高低各不同。","不识庐山真面目，","只缘身在此山中。"] },
+  { title:"惠崇春江晚景", author:"苏轼", dynasty:"宋", type:"七言绝句", lines:["竹外桃花三两枝，","春江水暖鸭先知。","蒌蒿满地芦芽短，","正是河豚欲上时。"] },
+  { title:"泊船瓜洲", author:"王安石", dynasty:"宋", type:"七言绝句", lines:["京口瓜洲一水间，","钟山只隔数重山。","春风又绿江南岸，","明月何时照我还。"] },
+  { title:"元日", author:"王安石", dynasty:"宋", type:"七言绝句", lines:["爆竹声中一岁除，","春风送暖入屠苏。","千门万户曈曈日，","总把新桃换旧符。"] },
+  { title:"小池", author:"杨万里", dynasty:"宋", type:"七言绝句", lines:["泉眼无声惜细流，","树阴照水爱晴柔。","小荷才露尖尖角，","早有蜻蜓立上头。"] },
+  { title:"晓出净慈寺送林子方", author:"杨万里", dynasty:"宋", type:"七言绝句", lines:["毕竟西湖六月中，","风光不与四时同。","接天莲叶无穷碧，","映日荷花别样红。"] },
+  { title:"春日", author:"朱熹", dynasty:"宋", type:"七言绝句", lines:["胜日寻芳泗水滨，","无边光景一时新。","等闲识得东风面，","万紫千红总是春。"] },
+  { title:"游园不值", author:"叶绍翁", dynasty:"宋", type:"七言绝句", lines:["应怜屐齿印苍苔，","小扣柴扉久不开。","春色满园关不住，","一枝红杏出墙来。"] },
+  { title:"春望", author:"杜甫", dynasty:"唐", type:"五言律诗", lines:["国破山河在，","城春草木深。","感时花溅泪，","恨别鸟惊心。","烽火连三月，","家书抵万金。","白头搔更短，","浑欲不胜簪。"] },
+  { title:"望岳", author:"杜甫", dynasty:"唐", type:"五言律诗", lines:["岱宗夫如何，","齐鲁青未了。","造化钟神秀，","阴阳割昏晓。","荡胸生层云，","决眦入归鸟。","会当凌绝顶，","一览众山小。"] },
+  { title:"山居秋暝", author:"王维", dynasty:"唐", type:"五言律诗", lines:["空山新雨后，","天气晚来秋。","明月松间照，","清泉石上流。","竹喧归浣女，","莲动下渔舟。","随意春芳歇，","王孙自可留。"] },
+  { title:"送杜少府之任蜀州", author:"王勃", dynasty:"唐", type:"五言律诗", lines:["城阙辅三秦，","风烟望五津。","与君离别意，","同是宦游人。","海内存知己，","天涯若比邻。","无为在歧路，","儿女共沾巾。"] },
+  { title:"赋得古原草送别", author:"白居易", dynasty:"唐", type:"五言律诗", lines:["离离原上草，","一岁一枯荣。","野火烧不尽，","春风吹又生。","远芳侵古道，","晴翠接荒城。","又送王孙去，","萋萋满别情。"] },
+  { title:"钱塘湖春行", author:"白居易", dynasty:"唐", type:"七言律诗", lines:["孤山寺北贾亭西，","水面初平云脚低。","几处早莺争暖树，","谁家新燕啄春泥。","乱花渐欲迷人眼，","浅草才能没马蹄。","最爱湖东行不足，","绿杨阴里白沙堤。"] },
+  { title:"水调歌头", author:"苏轼", dynasty:"宋", type:"词", lines:["明月几时有，把酒问青天。","不知天上宫阙，今夕是何年。","我欲乘风归去，又恐琼楼玉宇，高处不胜寒。","起舞弄清影，何似在人间。","转朱阁，低绮户，照无眠。","不应有恨，何事长向别时圆。","人有悲欢离合，月有阴晴圆缺，此事古难全。","但愿人长久，千里共婵娟。"] },
+  { title:"念奴娇·赤壁怀古", author:"苏轼", dynasty:"宋", type:"词", lines:["大江东去，浪淘尽，千古风流人物。","故垒西边，人道是，三国周郎赤壁。","乱石穿空，惊涛拍岸，卷起千堆雪。","江山如画，一时多少豪杰。","遥想公瑾当年，小乔初嫁了，雄姿英发。","羽扇纶巾，谈笑间，樯橹灰飞烟灭。","故国神游，多情应笑我，早生华发。","人生如梦，一尊还酹江月。"] },
+  { title:"江城子·密州出猎", author:"苏轼", dynasty:"宋", type:"词", lines:["老夫聊发少年狂，左牵黄，右擎苍。","锦帽貂裘，千骑卷平冈。","为报倾城随太守，亲射虎，看孙郎。","酒酣胸胆尚开张，鬓微霜，又何妨。","持节云中，何日遣冯唐。","会挽雕弓如满月，西北望，射天狼。"] },
+  { title:"如梦令", author:"李清照", dynasty:"宋", type:"词", lines:["昨夜雨疏风骤，","浓睡不消残酒。","试问卷帘人，","却道海棠依旧。","知否，知否，","应是绿肥红瘦。"] },
+  { title:"一剪梅", author:"李清照", dynasty:"宋", type:"词", lines:["红藕香残玉簟秋，轻解罗裳，独上兰舟。","云中谁寄锦书来，雁字回时，月满西楼。","花自飘零水自流，一种相思，两处闲愁。","此情无计可消除，才下眉头，却上心头。"] },
+  { title:"声声慢", author:"李清照", dynasty:"宋", type:"词", lines:["寻寻觅觅，冷冷清清，凄凄惨惨戚戚。","乍暖还寒时候，最难将息。","三杯两盏淡酒，怎敌他、晚来风急。","雁过也，正伤心，却是旧时相识。","满地黄花堆积，憔悴损，如今有谁堪摘。","守着窗儿，独自怎生得黑。","梧桐更兼细雨，到黄昏、点点滴滴。","这次第，怎一个愁字了得。"] },
+  { title:"青玉案·元夕", author:"辛弃疾", dynasty:"宋", type:"词", lines:["东风夜放花千树，更吹落，星如雨。","宝马雕车香满路。","凤箫声动，玉壶光转，一夜鱼龙舞。","蛾儿雪柳黄金缕，笑语盈盈暗香去。","众里寻他千百度。","蓦然回首，那人却在，灯火阑珊处。"] },
+  { title:"破阵子", author:"辛弃疾", dynasty:"宋", type:"词", lines:["醉里挑灯看剑，梦回吹角连营。","八百里分麾下炙，五十弦翻塞外声。","沙场秋点兵。","马作的卢飞快，弓如霹雳弦惊。","了却君王天下事，赢得生前身后名。","可怜白发生。"] },
+  { title:"雨霖铃", author:"柳永", dynasty:"宋", type:"词", lines:["寒蝉凄切，对长亭晚，骤雨初歇。","都门帐饮无绪，留恋处，兰舟催发。","执手相看泪眼，竟无语凝噎。","念去去，千里烟波，暮霭沉沉楚天阔。","多情自古伤离别，更那堪，冷落清秋节。","今宵酒醒何处，杨柳岸，晓风残月。","此去经年，应是良辰好景虚设。","便纵有千种风情，更与何人说。"] },
+  { title:"虞美人", author:"李煜", dynasty:"南唐", type:"词", lines:["春花秋月何时了，往事知多少。","小楼昨夜又东风，故国不堪回首月明中。","雕栏玉砌应犹在，只是朱颜改。","问君能有几多愁，恰似一江春水向东流。"] },
+  { title:"相见欢", author:"李煜", dynasty:"南唐", type:"词", lines:["无言独上西楼，月如钩。","寂寞梧桐深院锁清秋。","剪不断，理还乱，是离愁。","别是一般滋味在心头。"] },
+  { title:"饮酒", author:"陶渊明", dynasty:"东晋", type:"五言古诗", lines:["结庐在人境，而无车马喧。","问君何能尔，心远地自偏。","采菊东篱下，悠然见南山。","山气日夕佳，飞鸟相与还。","此中有真意，欲辨已忘言。"] },
+];
+
+// ===== 状态 =====
+const AIC_API = 'https://api.artic.edu/api/v1/artworks';
+const IIIF = 'https://www.artic.edu/iiif/2';
+const TOTAL = 131000;
+const PALETTES = ['ricepaper','ink','viridian','cinnabar'];
+const NAMES = { ricepaper:'宣纸黄', ink:'墨韵', viridian:'青绿', cinnabar:'朱砂' };
+
+let palIdx = 0, autoTimer = null, autoOn = true, loading = false, visitCount = 0;
+
+const $ = id => document.getElementById(id);
+const dom = {
+  body: document.body, artBox: $('artBox'), artImg: $('artImg'),
+  artArtist: $('artArtist'), artDate: $('artDate'), artLoad: $('artLoad'),
+  poemBox: $('poemBox'), poemType: $('poemType'), poemTitle: $('poemTitle'),
+  poemBody: $('poemBody'), poemAuthor: $('poemAuthor'), poemDynasty: $('poemDynasty'),
+  poemLoad: $('poemLoad'), refreshBtn: $('refreshBtn'), header: $('header'),
+  seal: $('seal'), paletteLabel: $('paletteLabel'), autoBtn: $('autoBtn'),
+  counter: $('counter'), shareOverlay: $('shareOverlay'), sharePanel: $('sharePanel'),
+  shareUrl: $('shareUrl'), toast: $('toast'),
+};
+
+function setPalette(i) {
+  palIdx = ((i % PALETTES.length) + PALETTES.length) % PALETTES.length;
+  const n = PALETTES[palIdx];
+  dom.body.setAttribute('data-palette', n);
+  dom.paletteLabel.textContent = NAMES[n];
+}
+
+function toast(msg) {
+  dom.toast.textContent = msg;
+  dom.toast.classList.add('show');
+  setTimeout(() => dom.toast.classList.remove('show'), 1800);
+}
+
+function pickPoem() {
+  return POEMS[Math.floor(Math.random() * POEMS.length)];
+}
+
+function renderPoem(p) {
+  dom.poemType.textContent = `〔${p.dynasty}〕${p.type}`;
+  dom.poemTitle.textContent = p.title;
+  dom.poemBody.innerHTML = p.lines.map(l => `<span class="line">${l}</span>`).join('');
+  dom.poemAuthor.textContent = p.author;
+  dom.poemDynasty.textContent = p.dynasty;
+  dom.poemBox.classList.add('show', 'content-new');
+  setTimeout(() => dom.poemBox.classList.remove('content-new'), 700);
+}
+
+async function fetchArt() {
+  dom.artLoad.classList.add('on');
+  try {
+    const page = Math.floor(Math.random() * TOTAL) + 1;
+    const res = await fetch(`${AIC_API}?limit=1&page=${page}&fields=id,title,artist_display,date_display,image_id`);
+    const d = await res.json();
+    const a = d.data[0];
+    if (a && a.image_id) {
+      return { url: `${IIIF}/${a.image_id}/full/843,/0/default.jpg`, artist: a.artist_display || '佚名', date: a.date_display || '' };
+    }
+    return await fetchArt();
+  } catch(e) { return null; }
+  finally { dom.artLoad.classList.remove('on'); }
+}
+
+function renderArt(a) {
+  if (!a) {
+    dom.artArtist.textContent = '加载失败'; dom.artDate.textContent = ''; return;
+  }
+  const img = new Image();
+  img.onload = () => { dom.artImg.src = a.url; dom.artBox.classList.add('show', 'content-new'); };
+  img.onerror = () => { dom.artImg.src = a.url; dom.artBox.classList.add('show'); };
+  img.src = a.url;
+  dom.artArtist.textContent = a.artist;
+  dom.artDate.textContent = a.date;
+  setTimeout(() => dom.artBox.classList.remove('content-new'), 700);
+}
+
+async function refresh() {
+  if (loading) return;
+  loading = true;
+  dom.artBox.classList.remove('show'); dom.poemBox.classList.remove('show');
+
+  const poem = pickPoem();
+  renderPoem(poem);
+  const art = await fetchArt();
+  renderArt(art);
+
+  visitCount++;
+  dom.counter.textContent = `已邂逅 ${visitCount} 幅诗画`;
+
+  loading = false;
+}
+
+function toggleAuto() {
+  if (autoOn) { clearInterval(autoTimer); autoTimer = null; autoOn = false; dom.autoBtn.textContent = '▶ 轮播'; dom.autoBtn.classList.add('on'); }
+  else { autoOn = true; startAuto(); dom.autoBtn.classList.remove('on'); }
+}
+
+function startAuto() {
+  clearInterval(autoTimer);
+  autoTimer = setInterval(() => { if (!loading) { setPalette(palIdx + 1); refresh(); } }, 12000);
+  dom.autoBtn.textContent = '⏯ 轮播';
+  dom.autoBtn.classList.remove('on');
+}
+
+// Share
+function openShare() {
+  dom.shareUrl.value = window.location.href;
+  dom.shareOverlay.classList.add('open');
+  dom.sharePanel.classList.add('open');
+}
+function closeShare() {
+  dom.shareOverlay.classList.remove('open');
+  dom.sharePanel.classList.remove('open');
+}
+
+dom.refreshBtn.addEventListener('click', () => { setPalette(palIdx + 1); refresh(); });
+$('paletteBtn').addEventListener('click', () => setPalette(palIdx + 1));
+$('autoBtn').addEventListener('click', toggleAuto);
+$('shareBtn').addEventListener('click', openShare);
+$('shareOverlay').addEventListener('click', closeShare);
+$('shareClose').addEventListener('click', closeShare);
+
+$('copyLink').addEventListener('click', () => {
+  navigator.clipboard.writeText(window.location.href).then(() => toast('链接已复制'));
+  closeShare();
+});
+
+$('shareWechat').addEventListener('click', () => { toast('请截图分享到微信'); closeShare(); });
+$('shareWeibo').addEventListener('click', () => {
+  window.open(`https://service.weibo.com/share/share.php?url=${encodeURIComponent(window.location.href)}&title=${encodeURIComponent('诗画同源 — 唐诗宋词遇见世界名画')}`, '_blank');
+  closeShare();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') { e.preventDefault(); setPalette(palIdx + 1); refresh(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); setPalette(palIdx - 1); refresh(); }
+  else if (e.key === ' ') { e.preventDefault(); toggleAuto(); }
+  else if (e.key === 'Escape') { closeShare(); }
+});
+
+// Init
+(async () => {
+  setPalette(0);
+  const poem = pickPoem();
+  renderPoem(poem);
+  dom.header.classList.add('show');
+  dom.refreshBtn.classList.add('show');
+  dom.seal.classList.add('show');
+
+  const art = await fetchArt();
+  renderArt(art);
+  visitCount = 1;
+  dom.counter.textContent = '已邂逅 1 幅诗画';
+  startAuto();
+
+  // Track visit count from storage
+  const stored = localStorage.getItem('shihua_visits');
+  if (stored) { visitCount = parseInt(stored) + 1; localStorage.setItem('shihua_visits', visitCount); dom.counter.textContent = `已邂逅 ${visitCount} 幅诗画`; }
+  else { localStorage.setItem('shihua_visits', '1'); }
+})();
+</script>
+</body>
+</html>
